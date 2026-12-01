@@ -17,24 +17,24 @@ bar() {  # model effort ctx week week_elapsed_days
   echo
 }
 
-echo "${H}Modelos × esfuerzos${R}"
+echo "${H}Models × efforts${R}"
 for m in "Opus 5.5" "Sonnet 5.5" "Haiku 5.5" "Fable 5.2"; do
   for e in low medium high xhigh max; do printf '  '; bar "$m" "$e"; done
   echo
 done
 
-echo "${H}Contexto por tokens (verde <300k · amarillo <450k · naranja <600k · rojo)${R}"
+echo "${H}Context by tokens (green <300k · yellow <450k · orange <600k · red)${R}"
 for c in 9 35 50 70; do printf '  '; bar "Opus 5.5" medium "$c" 10; done
 echo
 
-echo "${H}Semana según el ritmo (día transcurrido / % usado)${R}"
+echo "${H}Week by pace (days elapsed / % used)${R}"
 for case in "1 10" "1 30" "1 60" "3 30" "3 50" "5 30" "5 60" "5 80" "6 95"; do
   set -- $case
-  printf '  día %s, %2s%%  →  ' "$1" "$2"; bar "Opus 5.5" medium 20 "$2" "$1"
+  printf '  day %s, %2s%%  →  ' "$1" "$2"; bar "Opus 5.5" medium 20 "$2" "$1"
 done
 echo
 
-echo "${H}Filas de subagentes${R}"
+echo "${H}Subagent rows${R}"
 jq -n --argjson s $(( (now - 95) * 1000 )) '{tasks: [
   {id:"a", agentType:"implementer", label:"Build the export", startTime:$s, model:"claude-sonnet-5-5", effort:"medium", tokenCount:56900, contextTokens:84000},
   {id:"b", agentType:"reviewer", label:"Review the change", startTime:$s, model:"claude-opus-5-5", effort:"xhigh", tokenCount:12400, contextTokens:41000},
