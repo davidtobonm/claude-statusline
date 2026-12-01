@@ -8,7 +8,8 @@ j() { echo "$input" | jq -r "$1 // empty"; }
 model=$(j '.model.display_name')
 effort=$(j '.effort.level')
 dir=$(j '.workspace.current_dir // .cwd')
-ctx=$(j '.context_window.used_percentage')
+ctx=$(j '.context_window.current_usage | if . then .input_tokens + (.cache_creation_input_tokens // 0) + (.cache_read_input_tokens // 0) else null end')
+ctx_window=$(j '.context_window.context_window_size')
 five=$(j '.rate_limits.five_hour.used_percentage')
 week=$(j '.rate_limits.seven_day.used_percentage')
 five_reset=$(j '.rate_limits.five_hour.resets_at')
@@ -26,7 +27,7 @@ if [ -n "$dir" ]; then
   [ -n "$branch" ] && parts+=("$(rgb 140 160 170)$branch$R")
 fi
 
-[ -n "$ctx" ] && parts+=("$(pct ctx "$ctx")")
+[ -n "$ctx" ] && parts+=("$(ctx_text "$ctx" "$ctx_window")")
 [ -n "$five" ] && parts+=("$(pace_pct 5h "$five" "$five_reset" 18000)")
 [ -n "$week" ] && parts+=("$(pace_pct 7d "$week" "$week_reset" 604800)")
 

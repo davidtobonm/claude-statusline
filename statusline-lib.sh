@@ -35,15 +35,20 @@ effort_text() {
   esac
 }
 
-# Traffic light: <50 green, <70 yellow, <85 orange, else red.
-level_color() {
-  local p=${1%.*}
-  if   [ "$p" -lt 50 ]; then rgb $P_GREEN
-  elif [ "$p" -lt 70 ]; then rgb $P_YELLOW
-  elif [ "$p" -lt 85 ]; then rgb $P_ORANGE
-  else rgb $P_RED; fi
+# Context, judged by tokens: models lose quality well before a 1M window
+# fills, so green under 300k, yellow under 450k, orange under 600k, red from
+# 600k. A small window also turns by share (50 / 70 / 85 %); the worse wins.
+ctx_level() {  # tokens window -> GREEN|YELLOW|ORANGE|RED
+  awk -v t="$1" -v w="${2:-0}" 'BEGIN {
+    l = (t >= 600000) ? 3 : (t >= 450000) ? 2 : (t >= 300000) ? 1 : 0
+    if (w > 0) { p = t * 100 / w; q = (p >= 85) ? 3 : (p >= 70) ? 2 : (p >= 50) ? 1 : 0; if (q > l) l = q }
+    split("GREEN YELLOW ORANGE RED", n, " "); print n[l + 1] }'
 }
-pct() { local p; p=$(printf '%.0f' "$2"); printf '%s%s %s%%%s' "$(level_color "$p")" "$1" "$p" "$R"; }
+fmt_k() { if [ "$1" -ge 1000 ]; then printf '%sk' $(( ($1 + 500) / 1000 )); else printf '%s' "$1"; fi; }
+ctx_text() {  # tokens window
+  local v="P_$(ctx_level "$1" "$2")"
+  printf '%sctx %s%s' "$(rgb ${!v})" "$(fmt_k "$1")" "$R"
+}
 
 model_effort() {  # name effort
   local s; s="$(model_color "$1")$1$R"

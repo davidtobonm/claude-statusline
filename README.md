@@ -2,16 +2,15 @@
 
 My Claude Code status line, the same on every account and machine.
 
-```
-Opus 5.5 (medium) · repo · branch · ctx 9% · 5h 41% · 7d 23%
-◯ implementer Sonnet 5.5 (high) · Build the export · ctx 7% · 1m 36s · ↓ 56.9k tokens
-```
+![Every model, effort, context level, weekly pace and subagent row](screenshot.svg)
+
+Regenerate it with `python3 make-screenshot.py`.
 
 - **Model** in its own color: Opus in Anthropic orange, Sonnet blue, Haiku green, Fable violet.
 - **Effort** in the `/effort` picker's colors: low yellow, medium green, high lavender, xhigh purple, max red.
-- **Context** as a traffic light: under 50 % green, under 70 yellow, under 85 orange, then red.
+- **Context** by tokens, since models lose quality long before a 1M window fills: green under 300k, yellow under 450k, orange under 600k, red from there. A small window also turns by share (50 / 70 / 85 %); the worse of the two wins.
 - **5h / 7d usage** colored by pace: used % against the share of the window already gone. At or under pace green, up to 1.25× yellow, up to 1.5× orange, above that (or 90 %+) red. 30 % on day 1 is red, 30 % on day 5 is green. Each shows only when the account reports that window.
-- **Subagent rows** (`subagentStatusLine`): type, model, effort, task, context used (read from the subagent's transcript), time and tokens.
+- **Subagent rows** (`subagentStatusLine`): type, model, effort, task, context (read from the subagent's transcript), time and tokens, all in grey so several rows stay quiet. Color shows only what needs a look: an Opus model, effort high or above, context of 300k+ in red.
 
 ## Install
 
@@ -32,5 +31,6 @@ The config lives in `~/.claude`, not in the account, so every account logged in 
 | `subagent-statusline.sh` | the row of each running subagent |
 | `statusline-lib.sh` | colors and helpers both share |
 | `statusline-preview.sh` | prints every model, effort, level and subagent example |
+| `make-screenshot.py` | renders the preview as `screenshot.svg` |
 
 `subagentStatusLine` is marked deprecated in favor of mods in Claude Code; when it stops working, the subagent rows move to a mod.
