@@ -50,7 +50,7 @@ if [ -n "$five" ]; then
   left=""
   if [ -n "$five_reset" ]; then
     s=$(( five_reset - $(date +%s) )); [ $s -lt 0 ] && s=0
-    [ $s -ge 3600 ] && left=" $G↻ $((s / 3600))h $(( s % 3600 / 60 ))m$R" || left=" $G↻ $((s / 60))m$R"
+    [ $s -ge 3600 ] && left=" ${G}↻ $((s / 3600))h $(( s % 3600 / 60 ))m$R" || left=" ${G}↻ $((s / 60))m$R"
   fi
   parts+=("5h $(rgb $SAKURA)$(rep ✿ $petals)$(rgb 85 70 80)$(rep ❀ $((5 - petals)))$R $(rgb $(lvl_rgb $lv))$u%$R$left")
 fi
