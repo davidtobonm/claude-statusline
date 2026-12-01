@@ -34,5 +34,6 @@ The config lives in `~/.claude`, not in the account, so every account logged in 
 | `install.sh` | sets up Claude Code on this machine |
 | `sync.sh` | pull, commit, push (the SessionStart hook runs it; `sync.log` says what it did) |
 | `make-screenshot.py` | renders the preview as `screenshot.svg` |
+| `concepts/styles.sh` | twelve style concepts (powerline, pills, HUD, HUD powerline, Tokio, now playing, VU, 1Q84 moons, Cosmere spheres, Dune, lightsabers, Middle-earth) over the same real data, with subagent and shell rows; `bash concepts/styles.sh <name>` shows one |
 
 `subagentStatusLine` is marked deprecated in favor of mods in Claude Code; when it stops working, the subagent rows move to a mod.
