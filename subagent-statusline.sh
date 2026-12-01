@@ -39,6 +39,6 @@ printf '%s' "$input" | jq -r '.tasks[] | [.id, (.agentType // .type // "agent"),
     s=$(( now - start / 1000 ))
     [ $s -lt 60 ] && meta="$meta · ${s}s" || meta="$meta · $((s / 60))m $((s % 60))s"
   fi
-  content="$G$type $m$e · $label$meta · ↓ $(fmt_k "$tokens") tokens$R"
+  content="$(bg $SUMI)$G $I_AGENT $type $R$(rgb $SUMI)$SLANT$R$G $m$e · $label$meta · ↓ $(fmt_k "$tokens") tokens$R"
   jq -cn --arg id "$id" --arg content "$content" '{id: $id, content: $content}'
 done

@@ -12,10 +12,10 @@ source "$(cd "$(dirname "$0")/.." && pwd)/statusline-lib.sh"
 
 # Glyphs (bash 3.2 has no \u).
 read -r PL_R PL_SLANT CAP_L CAP_R I_BRANCH I_DIR I_MODEL I_CTX I_5H I_7D I_SHELL I_AGENT \
-        I_HOME I_VOLCANO I_EYE I_BREAD I_RING I_TORII I_FUJI I_TRAIN I_WAVES I_MUSIC I_SUN < <(perl -CO -e '
+        I_HOME I_VOLCANO I_EYE I_BREAD I_RING I_TORII I_FUJI I_TRAIN I_RAMEN I_MUSIC < <(perl -CO -e '
   print join(" ", map { chr } 0xE0B0, 0xE0BC, 0xE0B6, 0xE0B4, 0xE0A0, 0xF07B, 0xF06A9, 0xF035B, 0xF051F,
     0xF00ED, 0xF018D, 0xF167A, 0xF02DE, 0xF1A83, 0xF0208, 0xF0CEE, 0xF07EB, 0xEEE6, 0xF02F5, 0xF052C,
-    0xF078D, 0xF075A, 0xF059A), "\n"')
+    0xF117E, 0xF075A), "\n"')
 
 bg() { printf '\033[48;2;%s;%s;%sm' "$1" "$2" "$3"; }
 B=$'\033[1m'
@@ -69,21 +69,9 @@ vu() {
   done
   printf '%s%s' "$out" "$R"
 }
-phase() { local p=$1; if [ $p -lt 13 ]; then echo ○; elif [ $p -lt 38 ]; then echo ◔; elif [ $p -lt 63 ]; then echo ◑; elif [ $p -lt 88 ]; then echo ◕; else echo ●; fi; }
 spheres() {  # pct "gem rgb" [count]: lit while there is light left
   local k=${3:-5} lit=$(( ${3:-5} - $(n_of $1 ${3:-5}) ))
   printf '%s%s%s%s' "$B$(rgb $2)" "$(rep ◆ $lit)" "$R$(rgb 70 72 82)$(rep ◇ $((k - lit)))" "$R"
-}
-saber() {  # pct level [length]: the blade is what is left
-  local L=${3:-10} left=$(( ${3:-10} - $(n_of $1 ${3:-10}) )) c=$(lvl_rgb $2)
-  printf '%s▕▆▆▏%s%s%s%s' "$(rgb 150 150 160)" "$B$(rgb $(lighter "$c"))" "$(rep ━ $left)" "$(rgb $c)╸" "$R$(rgb 45 45 55)$(rep ┄ $((L - left)))$R"
-}
-dunes() {  # pct width: spice fills the dunes
-  local n=$(n_of $1 $2) i out="" d=("░" "▒" "▓")
-  for ((i = 0; i < $2; i++)); do
-    (( i < n )) && out+="$(rgb 230 140 50)█" || out+="$(rgb 110 85 60)${d[$(( (i * 7) % 3 ))]}"
-  done
-  printf '%s%s' "$out" "$R"
 }
 
 # ---------------------------------------------------------------- the data
@@ -158,7 +146,7 @@ style_hudpl() {
 
 # ---------------------------------------------------------------- 5 Tokio
 # Japanese palette: a torii seal, slanted brush separators, indigo and
-# vermilion. Context is a wave, 5h is cherry blossom left on the branch,
+# vermilion. Context is a bowl of ramen noodles, 5h is cherry blossom left on the branch,
 # 7d is the Shinkansen from Tokyo to Kyoto, passing Fuji.
 style_tokio() {
   local verm="196 62 46" ai="38 48 92" sumi="36 34 42" sakura="244 170 190" gold="220 190 120"
@@ -167,10 +155,8 @@ style_tokio() {
     "$sumi|$CREAM| $I_DIR $DIR " "28 26 32|$sakura| $I_BRANCH $BR$DOT "
   echo
   # line 2
-  local W=10 n=$(n_of $CTXP 10) i wave="" h=("▂" "▃" "▅" "▆" "▅" "▃" "▂" "▃" "▅" "▆")
-  for ((i = 0; i < W; i++)); do
-    (( i < n )) && wave+="$(rgb $(lvl_rgb $CTXL))${h[$i]}" || wave+="$(rgb 50 60 95)${h[$i]}"
-  done
+  local n=$(n_of $CTXP 8) i
+  local wave="$(rgb $(lvl_rgb $CTXL))$(rep ∿ $n)$(rgb $TRACK)$(rep ∿ $((8 - n)))"
   local petals=$(( 5 - $(n_of $U5 5) ))
   local bloom="$(rgb $sakura)$(rep ✿ $petals)$(rgb 85 70 80)$(rep ❀ $((5 - petals)))$R"
   local T=16 p=$(n_of $U7 15) trip="" fuji=5
@@ -181,7 +167,7 @@ style_tokio() {
     else trip+="$(rgb 70 70 85)─"; fi
   done
   printf ' %s╰%s %s ctx %s %s   %s5h %s %s %s↻ %s%s   %s7d %s東京 %s %s京都%s %s' \
-    "$G" "$R" "$(rgb 110 140 210)$I_WAVES$R" "$wave$R" "$(num $CTXL $(fmt_k $CTX))" \
+    "$G" "$R" "$(rgb 230 170 90)$I_RAMEN$R" "$wave$R" "$(num $CTXL $(fmt_k $CTX))" \
     "$R" "$bloom" "$(num $L5 $U5%)" "$G" "$LEFT" "$R" \
     "$R" "$(rgb $gold)" "$trip$R" "$(rgb $gold)" "$R" "$(num $L7 $U7%)"
 }
@@ -215,21 +201,7 @@ style_vu() {
     "$G" "$R" "$(vu $U7)" "$(num $L7 $U7%)"
 }
 
-# ---------------------------------------------------------------- 8 Dos lunas (1Q84)
-# The 5h window is the yellow moon, the 7d window the small green one, as
-# phases; the model is a hanko seal.
-style_lunas() {
-  local ink=$(rgb 120 118 130) n=$(n_of $CTXP 6)
-  local beads="$(rgb $(lvl_rgb $CTXL))$(rep ● $n)$(rgb $TRACK)$(rep ○ $((6 - n)))$R"
-  printf '%s %s %s %s%s%s  %s%s %s%s%s  %sctx%s %s %s  %s5h%s %s %s  %s7d%s %s %s' \
-    "$(bg $MC)$(rgb 30 22 20)$B" "$M" "$R" "$(rgb $EC)" "$E" "$R" \
-    "$ink" "$I_BRANCH" "$(rgb $CREAM)$BR" "$(rgb $P_YELLOW)$DOT" "$R" \
-    "$ink" "$R" "$beads" "$(num $CTXL $(fmt_k $CTX))" \
-    "$ink" "$R" "$(rgb 245 215 120)$(phase $U5)$R" "$(num $L5 $U5%)" \
-    "$ink" "$R" "$(rgb 140 200 140)$(phase $U7)$R" "$(num $L7 $U7%)"
-}
-
-# ---------------------------------------------------------------- 9 Esferas (Cosmere)
+# ---------------------------------------------------------------- 8 Esferas (Cosmere)
 # Spheres stay lit while Stormlight remains and go dun as it is spent:
 # diamond for ctx, sapphire for 5h, emerald for 7d.
 style_esferas() {
@@ -242,34 +214,7 @@ style_esferas() {
     "$G" "$R" "$(spheres $U7 "70 205 130")" "$(num $L7 $U7%)"
 }
 
-# ---------------------------------------------------------------- 10 Arrakis (Dune)
-# Desert palette: spice fills the dunes for ctx, water drops for 5h,
-# the sandworm closes in on the camp for 7d.
-style_arrakis() {
-  local sand=$(rgb 196 160 110) dust=$(rgb 110 85 60) G=$(rgb 150 120 85)
-  local drops=$(( 5 - $(n_of $U5 5) )) wpos=$(n_of $U7 10)
-  local water="$(rgb 120 180 230)$(rep ● $drops)${dust}$(rep ○ $((5 - drops)))$R"
-  local worm="${dust}$(rep · $((10 - wpos)))$(rgb $(lvl_rgb $L7))$(rep ≋ $wpos)◖$R${sand}⌂$R"
-  printf '%s %s%s %s%s%s   %s%s %s%s%s   %sctx%s %s %s   %s5h%s %s %s   %s7d%s %s %s' \
-    "$(rgb 230 150 60)$I_SUN$R" "$(rgb $MC)$B" "$M$R" "$(rgb $EC)" "$E" "$R" \
-    "$G" "$I_BRANCH" "$R${sand}$BR" "$(rgb $P_YELLOW)$DOT" "$R" \
-    "$G" "$R" "$(dunes $CTXP 8)" "$(num $CTXL $(fmt_k $CTX))" \
-    "$G" "$R" "$water" "$(num $L5 $U5%)" \
-    "$G" "$R" "$worm" "$(num $L7 $U7%)"
-}
-
-# ---------------------------------------------------------------- 11 Sables (Star Wars)
-# Each gauge is a lightsaber: the blade is what is left, Jedi green to Sith red.
-style_sables() {
-  local G=$(rgb $DIM_G)
-  printf '%s%s%s %s%s%s  %s%s %s%s%s' "$B$(rgb $MC)" "$M" "$R" "$(rgb $EC)" "$E" "$R" "$G" "$I_BRANCH" "$R$BR" "$(rgb $P_YELLOW)$DOT" "$R"
-  printf '   %sctx%s %s %s   %s5h%s %s %s   %s7d%s %s %s' \
-    "$G" "$R" "$(saber $CTXP $CTXL)" "$(num $CTXL $(fmt_k $CTX))" \
-    "$G" "$R" "$(saber $U5 $L5)" "$(num $L5 $U5%)" \
-    "$G" "$R" "$(saber $U7 $L7)" "$(num $L7 $U7%)"
-}
-
-# ---------------------------------------------------------------- 12 Tierra Media (LOTR)
+# ---------------------------------------------------------------- 9 Tierra Media (LOTR)
 # 7d is the road from the Shire (home) to Mordor (volcano and the Eye), the
 # hobbit walking it; 5h is lembas left; ctx is the weight of the Ring.
 style_tierra() {
@@ -296,10 +241,7 @@ style_tierra() {
 mini() {  # style pct level: a five-cell ctx gauge in the style's own drawing
   case $1 in
     vu|nowplaying) vu $2 5 ;;
-    sables)  saber $2 $3 5 ;;
     esferas) spheres $2 "225 235 255" 3 ;;
-    lunas)   printf '%s%s%s' "$(rgb $(lvl_rgb $3))" "$(phase $2)" "$R" ;;
-    arrakis) dunes $2 5 ;;
     tierra)  printf '%s%s%s' "$(rgb $(lvl_rgb $3))" "$I_RING" "$R" ;;
     *)       blocks $2 5 ;;
   esac
@@ -372,12 +314,9 @@ run powerline  " 1 · powerline — bloques con flechas"
 run pills      " 2 · pills — cápsulas de dos tonos, tipo badge"
 run hud        " 3 · hud — dos líneas, medidores con degradado"
 run hudpl      " 4 · hudpl — el HUD con la primera línea en Powerline"
-run tokio      " 5 · tokio — sello torii, pinceladas, ola de contexto, sakura en 5h, Shinkansen Tokio→Kioto pasando el Fuji en 7d"
+run tokio      " 5 · tokio — sello torii, pinceladas, ramen de contexto, sakura en 5h, Shinkansen Tokio→Kioto pasando el Fuji en 7d"
 run nowplaying " 6 · nowplaying — portada pixel del modelo; la rama es la canción y 5h la pista"
 run vu         " 7 · vu — ecualizador ▁→█ de verde a rojo"
-run lunas      " 8 · lunas (1Q84) — 5h la luna amarilla, 7d la pequeña verde; el modelo es un sello"
-run esferas    " 9 · esferas (Cosmere) — esferas que se apagan al gastarse"
-run arrakis    "10 · arrakis (Dune) — especia, agua y el gusano que se acerca"
-run sables     "11 · sables (Star Wars) — la hoja es lo que te queda, verde Jedi a rojo Sith"
-run tierra     "12 · tierra (LOTR) — de la Comarca a Mordor y el Ojo; lembas en 5h; el Anillo pesa el contexto"
+run esferas    " 8 · esferas (Cosmere) — esferas que se apagan al gastarse"
+run tierra     " 9 · tierra (LOTR) — de la Comarca a Mordor y el Ojo; lembas en 5h; el Anillo pesa el contexto"
 echo
