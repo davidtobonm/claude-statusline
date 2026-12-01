@@ -22,11 +22,12 @@ done
 
 [ -f "$settings" ] || echo '{}' > "$settings"
 cp "$settings" "$settings.bak-statusline"
-sync_cmd="bash '$here/sync.sh' >/dev/null 2>&1 &"
+q="'"
+sync_cmd="bash $q$here/sync.sh$q >/dev/null 2>&1 &"
 tmp=$(mktemp)
-jq --arg d "$here" --arg sync "$sync_cmd" '
-  .statusLine = {type: "command", command: "bash '\($d)/statusline-command.sh'"}
-  | .subagentStatusLine = {type: "command", command: "bash '\($d)/subagent-statusline.sh'"}
+jq --arg d "$here" --arg q "$q" --arg sync "$sync_cmd" '
+  .statusLine = {type: "command", command: "bash \($q)\($d)/statusline-command.sh\($q)"}
+  | .subagentStatusLine = {type: "command", command: "bash \($q)\($d)/subagent-statusline.sh\($q)"}
   | .hooks.SessionStart = (
       [(.hooks.SessionStart // [])[] | select(any(.hooks[]?; .command | contains("claude-statusline") and contains("sync.sh")) | not)]
       + [{hooks: [{type: "command", command: $sync, timeout: 30}]}])

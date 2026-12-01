@@ -1,6 +1,6 @@
 #!/bin/bash
 # Preview every status line color without /model or /effort:
-#   bash ~/.claude/statusline-preview.sh
+#   bash statusline-preview.sh  (from this folder)
 # Renders through the real scripts, so it shows exactly what the bar shows.
 SL="$(dirname "$0")/statusline-command.sh"
 SUB="$(dirname "$0")/subagent-statusline.sh"
