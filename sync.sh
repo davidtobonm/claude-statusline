@@ -6,11 +6,11 @@
 here="$(cd "$(dirname "$0")" && pwd)"
 log="$here/sync.log"
 {
-  echo "== $(date '+%Y-%m-%d %H:%M:%S') $(hostname)"
+  echo "== $(date '+%Y-%m-%d %H:%M:%S') $(whoami)@$(scutil --get LocalHostName 2>/dev/null || hostname -s)"
   cd "$here" || exit 1
   if [ -n "$(git status --porcelain)" ]; then
     git add -A
-    git commit -qm "Status line changes from $(hostname)" && echo "committed local changes"
+    git commit -qm "Status line changes from $(whoami)@$(scutil --get LocalHostName 2>/dev/null || hostname -s)" && echo "committed local changes"
   fi
   git pull -q --rebase || { echo "pull failed; resolve by hand"; git rebase --abort 2>/dev/null; exit 1; }
   git push -q 2>&1 && echo "in sync"
