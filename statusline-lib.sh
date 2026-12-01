@@ -84,7 +84,7 @@ pace_pct() {  # label used resets_at window_seconds
   printf '%s%s %s%%%s' "$(rgb ${!v})" "$1" "$(printf '%.0f' "$2")" "$R"
 }
 
-# ---- drawing (Tokio style)
+# ---- drawing (Tokyo style)
 bg() { printf '\033[48;2;%s;%s;%sm' "$1" "$2" "$3"; }
 B=$'\033[1m'
 lvl_rgb() { local v="P_$1"; printf '%s' "${!v}"; }

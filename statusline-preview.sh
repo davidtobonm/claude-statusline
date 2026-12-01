@@ -18,7 +18,6 @@ bar() {  # model effort ctx(10k) 5h_used 5h_elapsed_min 7d_used 7d_elapsed_days
   echo; echo
 }
 
-echo "${H}Calm, mid, hot${R}"; echo
 printf '  '; bar "Opus 5.5" medium 8 15 90 18 3
 printf '  '; bar "Sonnet 5.5" high 34 55 150 48 3
 printf '  '; bar "Haiku 5.5" low 47 40 60 35 6

@@ -1,5 +1,5 @@
 #!/bin/bash
-# Status line, Tokio style, two lines:
+# Status line, Tokyo style, two lines:
 #   1  torii seal, model, effort, folder, branch (● when tracked files changed),
 #      on segments joined by slanted brush strokes
 #   2  ctx as a bowl of ramen noodles · 5h as cherry blossom left on the branch

@@ -144,11 +144,11 @@ style_hudpl() {
   hud_gauges " $(rgb 70 74 90)╰$R"
 }
 
-# ---------------------------------------------------------------- 5 Tokio
+# ---------------------------------------------------------------- 5 Tokyo
 # Japanese palette: a torii seal, slanted brush separators, indigo and
 # vermilion. Context is a bowl of ramen noodles, 5h is cherry blossom left on the branch,
 # 7d is the Shinkansen from Tokyo to Kyoto, passing Fuji.
-style_tokio() {
+style_tokyo() {
   local verm="196 62 46" ai="38 48 92" sumi="36 34 42" sakura="244 170 190" gold="220 190 120"
   local G=$(rgb 120 115 130)
   PL_R=$PL_SLANT powerline "$verm|$CREAM| $I_TORII " "$MC|26 22 20|$B $M " "$ai|$EC| $E " \
@@ -261,7 +261,7 @@ subrow() {  # style last? type model effort label ctx secs tokens
   [ $ctx -ge 300000 ] && c="$(rgb $P_RED)$(fmt_k $ctx)$R$G" || c="$(fmt_k $ctx)"
   case $st in
     powerline|hudpl) lead="$(bg 40 42 56)$G $I_AGENT $type $R$(rgb 40 42 56)$PL_R$R$G" ;;
-    tokio)           lead="$(bg 36 34 42)$G $I_AGENT $type $R$(rgb 36 34 42)$PL_SLANT$R$G" ;;
+    tokyo)           lead="$(bg 36 34 42)$G $I_AGENT $type $R$(rgb 36 34 42)$PL_SLANT$R$G" ;;
     pills)           lead="$(rgb 60 62 76)$CAP_L$(bg 60 62 76)$(rgb 170 175 190)$I_AGENT $type$R$(rgb 60 62 76)$CAP_R$R$G" ;;
     *)               [ "$last" = 1 ] && lead="${G}└─ $type" || lead="${G}├─ $type" ;;
   esac
@@ -274,7 +274,7 @@ shellrow() {  # style: background shells Claude started, from the child processe
   for s in "${list[@]}"; do items+="${items:+ · }$s"; done
   case $1 in
     powerline|hudpl) printf '%s%s %s %d shells %s%s%s %s%s' "$(bg 40 42 56)" "$G" "$I_SHELL" ${#list[@]} "$R$(rgb 40 42 56)" "$PL_R" "$R" "$G$items" "$R" ;;
-    tokio) printf '%s%s %s %d shells %s%s%s %s%s' "$(bg 36 34 42)" "$G" "$I_SHELL" ${#list[@]} "$R$(rgb 36 34 42)" "$PL_SLANT" "$R" "$G$items" "$R" ;;
+    tokyo) printf '%s%s %s %d shells %s%s%s %s%s' "$(bg 36 34 42)" "$G" "$I_SHELL" ${#list[@]} "$R$(rgb 36 34 42)" "$PL_SLANT" "$R" "$G$items" "$R" ;;
     pills) printf '%s%s%s%s %d shells%s%s%s %s%s' "$(rgb 60 62 76)" "$CAP_L" "$(bg 60 62 76)$(rgb 170 175 190)" "$I_SHELL" ${#list[@]} "$R$(rgb 60 62 76)" "$CAP_R" "$R" "$G$items" "$R" ;;
     *) printf '%s%s %d shells  %s%s' "$G" "$I_SHELL" ${#list[@]} "$items" "$R" ;;
   esac
@@ -314,7 +314,7 @@ run powerline  " 1 · powerline — bloques con flechas"
 run pills      " 2 · pills — cápsulas de dos tonos, tipo badge"
 run hud        " 3 · hud — dos líneas, medidores con degradado"
 run hudpl      " 4 · hudpl — el HUD con la primera línea en Powerline"
-run tokio      " 5 · tokio — sello torii, pinceladas, ramen de contexto, sakura en 5h, Shinkansen Tokio→Kioto pasando el Fuji en 7d"
+run tokyo      " 5 · tokyo — sello torii, pinceladas, ramen de contexto, sakura en 5h, Shinkansen Tokio→Kioto pasando el Fuji en 7d"
 run nowplaying " 6 · nowplaying — portada pixel del modelo; la rama es la canción y 5h la pista"
 run vu         " 7 · vu — ecualizador ▁→█ de verde a rojo"
 run esferas    " 8 · esferas (Cosmere) — esferas que se apagan al gastarse"
