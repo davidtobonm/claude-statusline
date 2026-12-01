@@ -19,7 +19,7 @@ git clone https://github.com/davidtobonm/claude-statusline.git ~/Documents/claud
 bash ~/Documents/claude-statusline/install.sh
 ```
 
-The installer links the scripts into `~/.claude` (or `$CLAUDE_CONFIG_DIR`), so a `git pull` updates them, and sets `statusLine` and `subagentStatusLine` in `settings.json`, keeping the rest and leaving a backup. Needs `bash`, `jq` and `perl`; on Windows, run it in Git Bash.
+The installer points `statusLine` and `subagentStatusLine` in `~/.claude/settings.json` (or `$CLAUDE_CONFIG_DIR`) straight at this folder, keeping the rest and leaving a backup. It also adds a SessionStart hook that runs `sync.sh` in the background: each new session pulls what other machines pushed and commits and pushes what changed here. So edit the scripts in this folder, on any machine or account, and the others get it on their next session. Needs `bash`, `jq` and `perl`; on Windows, run it in Git Bash.
 
 The config lives in `~/.claude`, not in the account, so every account logged in on the same machine shares it.
 
@@ -31,6 +31,8 @@ The config lives in `~/.claude`, not in the account, so every account logged in 
 | `subagent-statusline.sh` | the row of each running subagent |
 | `statusline-lib.sh` | colors and helpers both share |
 | `statusline-preview.sh` | prints every model, effort, level and subagent example |
+| `install.sh` | sets up Claude Code on this machine |
+| `sync.sh` | pull, commit, push (the SessionStart hook runs it; `sync.log` says what it did) |
 | `make-screenshot.py` | renders the preview as `screenshot.svg` |
 
 `subagentStatusLine` is marked deprecated in favor of mods in Claude Code; when it stops working, the subagent rows move to a mod.
