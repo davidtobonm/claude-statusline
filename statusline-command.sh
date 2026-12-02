@@ -12,7 +12,9 @@ input=$(cat)
 # agent-usage mod: ~/.local/state/herdr-agent-usage/<terminal>.json. Outside Herdr: nothing.
 case "$HC_TERMINAL_ID" in ''|*[!A-Za-z0-9]*) ;; *)
   d="$HOME/.local/state/herdr-agent-usage"; f="$d/$HC_TERMINAL_ID.json"
-  mkdir -p "$d" && echo "$input" | jq -c '{at: (now | floor), session: .session_id, model: .model.display_name,
+  cfg="${CLAUDE_CONFIG_DIR:-$HOME/.claude}"; cj="${CLAUDE_CONFIG_DIR:+$CLAUDE_CONFIG_DIR/.claude.json}"
+  acct=$(jq -c '.oauthAccount | {email: .emailAddress, plan: .planDisplayName}' "${cj:-$HOME/.claude.json}" 2>/dev/null)
+  mkdir -p "$d" && echo "$input" | jq -c --arg dir "$cfg" --argjson acct "${acct:-null}" '{at: (now | floor), account: ({dir: $dir} + ($acct // {})), session: .session_id, model: .model.display_name,
     ctx: (.context_window.current_usage | if . then .input_tokens + (.cache_creation_input_tokens // 0) + (.cache_read_input_tokens // 0) else null end),
     ctx_size: .context_window.context_window_size, rate_limits}' > "$f.tmp" 2>/dev/null && mv "$f.tmp" "$f" ;;
 esac
