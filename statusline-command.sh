@@ -8,6 +8,15 @@
 # 7d by pace (statusline-lib.sh).
 input=$(cat)
 
+# Inside Herdr (HC_TERMINAL_ID set), leave this session's usage for the
+# agent-usage mod: ~/.local/state/herdr-agent-usage/<terminal>.json. Outside Herdr: nothing.
+case "$HC_TERMINAL_ID" in ''|*[!A-Za-z0-9]*) ;; *)
+  d="$HOME/.local/state/herdr-agent-usage"; f="$d/$HC_TERMINAL_ID.json"
+  mkdir -p "$d" && echo "$input" | jq -c '{at: (now | floor), session: .session_id, model: .model.display_name,
+    ctx: (.context_window.current_usage | if . then .input_tokens + (.cache_creation_input_tokens // 0) + (.cache_read_input_tokens // 0) else null end),
+    ctx_size: .context_window.context_window_size, rate_limits}' > "$f.tmp" 2>/dev/null && mv "$f.tmp" "$f" ;;
+esac
+
 j() { echo "$input" | jq -r "$1 // empty"; }
 model=$(j '.model.display_name')
 effort=$(j '.effort.level')
